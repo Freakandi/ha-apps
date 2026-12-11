@@ -3,7 +3,7 @@
 # Ref: https://developers.home-assistant.io/docs/add-ons/configuration
 
 name: PP Reader
-version: "0.2.0"
+version: "0.3.0"
 slug: pp_reader
 description: >
   Standalone Portfolio Performance (.portfolio) reader with a full-stack web UI.
@@ -49,7 +49,7 @@ schema:
   db_name: str
   db_user: str
   db_password: str?
-  # T-029/D-006 (Antwort 19): rejects an empty value and obviously
+  # Rejects an empty value and obviously
   # malformed paths (wrong extension, relative path, outside the mapped
   # share/config/media directories — see `map:` below), but deliberately
   # CANNOT reject the unedited example path above — it is a syntactically

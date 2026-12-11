@@ -11,7 +11,7 @@ A Home Assistant add-on that turns your [Portfolio Performance](https://www.port
 - **Real-time** — the dashboard updates itself as new data arrives.
 - **Native Home Assistant integration** — appears as a sidebar panel and follows your Home Assistant theme.
 
-PP Reader is under active development. Money-weighted return (IRR) and dividend income are already computed internally but not shown anywhere yet; time-weighted return is implemented but not yet wired into the calculation pipeline.
+PP Reader is under active development. The **Zeitmaschine** tab shows gain/loss, time-weighted return (TWR) and money-weighted return (IRR) for any date range; the detail page of a trade shows its annualized return, fees, taxes and the dividends received.
 
 ## Installation
 
@@ -38,9 +38,9 @@ need to set this yourself, and what happens if you don't.
 | `db_mode` | Whether PostgreSQL runs locally (managed by the add-on) or connects to an existing external server | `local` | No |
 | `db_host` | PostgreSQL host — only used when `db_mode` is `external` | *(empty)* | Only if `db_mode` is `external` — the add-on won't start without it |
 | `db_port` | PostgreSQL port — only used when `db_mode` is `external` | `5432` | No |
-| `db_name` | PostgreSQL database name — only used when `db_mode` is `external` | `pp_reader` | Only if `db_mode` is `external` — a value that doesn't match a real database on that server fails startup |
-| `db_user` | PostgreSQL username — only used when `db_mode` is `external` | `pp_reader` | Only if `db_mode` is `external` — a value that doesn't match a real user on that server fails startup |
-| `db_password` | PostgreSQL password — only used when `db_mode` is `external` | *(empty)* | Only if `db_mode` is `external` — a wrong or empty value fails startup |
+| `db_name` | PostgreSQL database name — only used when `db_mode` is `external` | `pp_reader` | Only if `db_mode` is `external` — with a value that doesn't match a real database on that server, the app opens but only shows a database error |
+| `db_user` | PostgreSQL username — only used when `db_mode` is `external` | `pp_reader` | Only if `db_mode` is `external` — with a value that doesn't match a real user on that server, the app opens but only shows a database error |
+| `db_password` | PostgreSQL password — only used when `db_mode` is `external` | *(empty)* | Only if `db_mode` is `external` — with a wrong or empty value, the app opens but only shows a database error |
 | `portfolio_path` (labeled **Portfolio file path** in the form) | Path to your `.portfolio` file inside Home Assistant. Must start with `/share/`, `/config/`, or `/media/` and end in `.portfolio` | `/share/portfolios/my_portfolio.portfolio` (**example only** — not a real file) | Yes — Home Assistant checks this value against the required format when you save it and refuses to save an empty or malformed one, so you cannot configure such a value today. (Values saved before 0.1.16, when no format was enforced, may still be stored and are what the Troubleshooting section below is about.) A correctly formatted path with no file there yet (e.g. the unchanged example, or a typo) shows a clear configuration-error message on the Overview page after starting, no log access needed; the message disappears and the add-on picks the file up automatically as soon as a real `.portfolio` file exists at the configured path; if the file exists but isn't a valid `.portfolio` file the log shows a pipeline error |
 | `file_poll_interval` | How often (seconds) the add-on checks the portfolio file for changes | `60` | No |
 | `enrich_interval` | How often (seconds) prices and exchange rates are refreshed | `3600` | No |

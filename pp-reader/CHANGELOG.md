@@ -8,7 +8,78 @@ This project uses [Semantic Versioning](https://semver.org/). The format is base
 
 ## [Unreleased]
 
-*(nichts — nächster Eintrag beginnt hier)*
+## [0.3.0] - 2026-12-11
+
+### Added
+- The "Trades" tab now has a "Wertpapierart" filter next to the existing
+  Depot filter — choose a type (e.g. "Aktie", "Krypto", or the nested
+  "Bot-Trading" under it) and the list narrows to trades of that type;
+  choosing both a Depot and a Wertpapierart at the same time narrows by
+  both together. Choosing a broader type like "Krypto" also includes its
+  narrower sub-types (so "Bot-Trading" trades still show up under
+  "Krypto"). If your file has no such classification, the tab works
+  exactly as before — the filter simply doesn't appear. After the update the
+  filter usually shows up only once you have saved your portfolio file again,
+  because an unchanged file is not read a second time.
+
+### Changed
+- The Trade-Detailseite's "Jahresrendite (IRR)" tile now computes a real
+  annualized return for a still-open trade too, based on today's price for
+  the shares you still hold — it used to show "—" for every open trade no
+  matter how long it had run. When it still shows "—", the explanation now
+  matches the actual reason (no current price available, the return not
+  computable from the bookings at all, or genuinely fewer than 2
+  actually-elapsed days) instead of always blaming "< 2 gerechnete Tage" —
+  for an already closed trade just as much as for an open one.
+
+### Fixed
+- Every open view now follows a change to your `.portfolio` file by itself.
+  Until now only part of the overview did, and the rest needed a full reload
+  of the app. The new figures replace the old ones in place: opened depots
+  stay open, and your filters and date ranges are kept. A date range that ends
+  today moves on with the date if you leave the app open overnight. If an
+  update cannot be loaded, the last known figures stay on screen with a note
+  saying so.
+- The overview no longer shows empty depot and account tables while an
+  update is being calculated, or after one has failed or been interrupted —
+  it keeps showing the last complete state.
+- After an add-on restart, or when the app comes back from the background,
+  it reconnects and catches up on its own.
+- When the database is briefly gone or slow, the app no longer shows
+  "API 500" in place of your tables. Figures already on screen stay, a
+  sentence at the top says that the database cannot be reached, and the app
+  loads the data by itself once the database is back — also if you opened it
+  during the outage. Pages no longer wait forever for a database that does not
+  answer.
+- Foreign-currency accounts with a balance of 0 are no longer listed in the
+  overview. EUR accounts are still shown at 0.
+- A saved `.portfolio` file is no longer missed. Until now a change could get
+  lost — for example an account you had just deactivated stayed visible — if
+  you saved twice within a minute, saved while prices were being updated, or
+  if the update failed. A failed update is now repeated after 1, 5 and then
+  every 15 minutes until it succeeds, also after an add-on restart.
+- A live quote without a usable price no longer makes the whole update fail.
+- One unusable price no longer stops the whole evaluation. If Yahoo delivers a
+  day without a usable closing price, only that day is left out; the rest of
+  the history, your trades and all key figures are still calculated. The same
+  applies if exchange rates or live prices cannot be updated at all. A message
+  at the top names the currencies, steps and securities that could not be
+  updated, until the update works again. It also names securities for which
+  Yahoo has delivered no usable price for more than 10 days; shorter gaps are
+  normal on some exchanges and only appear in the log. Securities that had
+  stopped receiving prices after such a failure recover by themselves.
+- If no exchange rate was available for bookings in a foreign currency, their
+  original amounts were counted as if they were euros, without any hint, and
+  the time machine kept the wrong values even after the rates had arrived. The
+  message at the top now names the currencies concerned, and the whole time
+  machine is recalculated as soon as the rates are there. A time machine that
+  was already wrong before this update is corrected the next time you save your
+  portfolio file.
+- A trade where part of a position was sold shortly after the buy at a solid
+  gain while the rest kept running for years could make the whole update fail,
+  so that no figures were refreshed at all. Such a trade now shows "—" for its
+  annualized return, with the matching explanation, and everything else is
+  calculated as usual.
 
 ## [0.2.0] - 2026-08-16
 
