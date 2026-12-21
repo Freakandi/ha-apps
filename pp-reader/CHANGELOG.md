@@ -8,6 +8,53 @@ This project uses [Semantic Versioning](https://semver.org/). The format is base
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-20
+
+### Changed
+- Reading a changed `.portfolio` file puts much less load on the database.
+  Saving the file without changing any price no longer rewrites the price
+  history at all; only new or changed prices are written. Before, every save
+  rewrote all prices twice, which slowed the database down for minutes
+  afterwards and let pages and the status display run into their time limits
+  while the file was being read. The first start after the update runs a
+  database migration (`0008`) automatically; it only empties and
+  re-configures a temporary staging table, so it takes about a second
+  and loses no data (the staging content is rebuilt on every file read).
+- The calculation of the figures after a file change or an hourly run writes
+  its results in one go instead of two separate writes per trade. On a slow
+  database this saves minutes, and a calculation that is interrupted no
+  longer leaves half-written results behind: the pages keep showing the
+  previous complete run.
+- Swiping to the next or previous view now works in every view that has the
+  top card with the title, arrows and dots ("Übersicht", "Zeitmaschine",
+  "Transaktionen", "Trades" and the detail views), and only when the swipe
+  starts in that top card. A swipe to the left does the same as the right
+  arrow, a swipe to the right the same as the left arrow; where an arrow is
+  disabled (for example at the end of the row), the swipe does nothing.
+  Scrolling a table sideways (for example "Investments" or the liquidity
+  tables) or swiping on a card no longer switches the view. The arrows and dots
+  still switch views when tapped.
+- The add-on log now states the modification time and size of a portfolio
+  file when it notices a change.
+
+### Fixed
+- The footer no longer keeps showing the date of the previous file without
+  comment while a newer file is being read. It now says "Datei vom
+  <date> · neuere wird eingelesen" (seconds are left out in this state), and
+  "neuere: neuer Versuch folgt" after a failed attempt. When the database does
+  not answer in time, the footer keeps the date of the last file the app knows
+  instead of showing "—"; "—" appears only if the date is unknown.
+- The database no longer grows with every hourly run. Old calculation runs
+  (with their trades, segments, figures and snapshots) and finished price
+  requests are deleted permanently after each successful run, in small steps
+  of at most 30 seconds per run. The five newest runs, the newest completed
+  run, the run the time series is based on, open price requests and the
+  latest finished request per security are kept, so every page shows the same
+  as before. The old runs themselves are gone afterwards; the figures are
+  calculated again from your `.portfolio` file. After the update the first
+  clean-up can be spread over several runs, and the database files on disk do
+  not shrink.
+
 ## [0.3.0] - 2026-12-11
 
 ### Added
@@ -128,7 +175,7 @@ This project uses [Semantic Versioning](https://semver.org/). The format is base
   marker on either page's price chart — a tax booking's stored "price" is
   a per-share tax rate, not a market price, so on the chart reached from
   the "Transaktionen" tab it used to appear as a marker labelled e.g.
-  "Steuer: 15,3614 @ 0,52 EUR", visually indistinct from a real trade.
+  "Steuer: <n> @ <n> EUR", visually indistinct from a real trade.
 - On the Trade-Detailseite, "Gebühren" and "Steuern" now show real numbers
   again for a trade with a partial sale before its final close — they used
   to show "—" as soon as such a trade existed, even though every booking's
@@ -197,27 +244,28 @@ This project uses [Semantic Versioning](https://semver.org/). The format is base
   the Store page README for the full explanation.
 
 ### Fixed
-- The "Zeitmaschine" tab's wealth curve no longer drops by roughly 100.000 €
-  in early December 2025 and jumps back up on 1 June 2026 — money you move
+- The "Zeitmaschine" tab's wealth curve no longer drops by a large amount
+  for a stretch of months and jumps back up later — money you move
   into an account you have since marked as "stillgelegt" (retired) in
   PortfolioPerformance is no longer treated as if it had left your assets.
   Only the current asset list hides retired accounts and depots; the history
-  behind the chart was hiding them too, so 98.000 € parked in a retired
-  account for half a year simply disappeared from the curve for that whole
+  behind the chart was hiding them too, so money parked in a retired
+  account for months simply disappeared from the curve for that whole
   period, and reappeared out of nowhere when it was transferred back.
-  Because of this, the "1 Jahr" view reported a **loss** of −38,95 %
-  (Zeitgew. Rendite) where PortfolioPerformance shows +13,27 % for the same
-  file; it now reports +14,07 % (Int. Zinsfuß +13,87 % vs. PP's +13,22 %).
+  Because of this, the "1 Jahr" view reported a large **loss**
+  (Zeitgew. Rendite) where PortfolioPerformance shows a gain for the same
+  file; it now agrees with PortfolioPerformance up to a small difference.
   The remaining difference of well under one percentage point comes from
-  three papers your price provider does not deliver quotes for (below) and
+  a few papers your price provider does not deliver quotes for (below) and
   from the two programs reading live prices at different moments; the
   purchase values ("Kaufwert") were never affected and are unchanged.
 - The "Zeitmaschine" tab now really calculates the period you asked for. A
-  handful of papers that the price provider does not list at all — in your
-  file two long-dated options — used to disqualify **every single day** they
+  handful of papers that the price provider does not list at all — in some
+  files long-dated options — used to disqualify **every single day** they
   were held, and those days were then silently left out of the calculation:
-  the "1 Jahr" view was in fact computed over 09.08.2025–12.02.2026 only,
-  six months short, with nothing on screen saying so. Now a day is only
+  the "1 Jahr" view was in fact computed over a much shorter window than
+  requested (about half a year too short), with nothing on screen saying so.
+  Now a day is only
   discarded when nothing about it can be established at all; a paper whose
   latest quote is merely old is valued at that last real quote (never an
   invented or interpolated price), and a paper with no quote at all counts
@@ -229,9 +277,9 @@ This project uses [Semantic Versioning](https://semver.org/). The format is base
   both the calculated and the requested period.
 - "Gewinn/Verlust" for a position that was ever moved between two depots
   (Depotübertrag) is now shown correctly in the depot it landed in —
-  previously it showed the full market value as the "gain" (e.g. +137.69%
-  instead of the correct +37.69% for an Amazon position moved on
-  2026-08-04), because the purchase value carried over by the transfer was
+  previously it showed the full market value as the "gain" (e.g. a gain above
+  +100% instead of the correct, much smaller one for a position moved between
+  depots), because the purchase value carried over by the transfer was
   silently dropped from the gain calculation for that depot. This also
   inflated the affected depot's own "Gesamt +/-" row and the overview's
   "Summe" row by the same amount for every transferred position they
@@ -338,7 +386,7 @@ This project uses [Semantic Versioning](https://semver.org/). The format is base
   Bestand = Kaufwert" is checkable there too, in EUR.
 - The security detail card's "Tagesveränderung" (day change) tile showed
   a EUR amount labelled with the security's own foreign currency (e.g. a
-  KRW position showed a EUR number tagged "KRW") — it now shows the
+  USD position showed a EUR number tagged "USD") — it now shows the
   correct native-currency day change on top, with the EUR amount on its
   own line underneath. The same native-currency-on-top / EUR-underneath
   layout now also applies to "Kurs" (quote date moved into parentheses
@@ -359,12 +407,12 @@ This project uses [Semantic Versioning](https://semver.org/). The format is base
   tracing: it now disables `xtrace` (`set +x`) as its very first action, so
   the DB password and Supervisor token it processes no longer appear in
   xtrace output.
-- Removed the real portfolio file `config/pp_reader_data/S-Depot.portfolio`
+- Removed the real portfolio file `config/pp_reader_data/depot.portfolio`
   (actual financial data) from git tracking — the file stays local only.
   `.gitignore` now blocks `*.portfolio` globally so no portfolio data file
   can be committed anywhere in the repo. A tracked
   `config/pp_reader_data/README.md` documents the local-only convention
-  (`S-Depot-JJJJ-MM.portfolio`, access via path configuration only). Note:
+  (`depot-JJJJ-MM.portfolio`, access via path configuration only). Note:
   previously pushed versions remain in the git history on GitHub (private
   repo); a full history purge was deliberately not performed and would be a
   separate decision.
