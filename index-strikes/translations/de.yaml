@@ -1,0 +1,39 @@
+configuration:
+  db_host:
+    name: Datenbank-Host
+    description: >-
+      Hostname oder IP-Adresse des PostgreSQL-Servers.
+  db_port:
+    name: Datenbank-Port
+    description: >-
+      PostgreSQL-Serverport (Standard: 5432).
+  db_name:
+    name: Datenbankname
+    description: >-
+      Name der PostgreSQL-Datenbank für Index-Strikes-Daten.
+  db_user:
+    name: Datenbankbenutzer
+    description: >-
+      PostgreSQL-Benutzername mit Zugriff auf die Datenbank.
+  db_password:
+    name: Datenbankpasswort
+    description: >-
+      Passwort für den PostgreSQL-Datenbankbenutzer.
+  update_schedule:
+    name: Aktualisierungsplan
+    description: >-
+      Uhrzeit für die automatische Datenaktualisierung im Format HH:MM
+      (Container-Ortszeit: Zeitzone von Home Assistant, sonst die Option
+      "Zeitzone (Überschreibung)", sonst UTC). Beispiel: "16:00" für 16 Uhr.
+  log_level:
+    name: Log-Level
+    description: >-
+      Ausführlichkeit der Add-on-Protokolle. "debug" verwenden, um
+      Verbindungsprobleme zu diagnostizieren.
+  timezone:
+    name: Zeitzone (Überschreibung)
+    description: >
+      IANA-Zeitzonenname (z. B. Europe/Berlin) für Log-Zeitstempel und den
+      Aktualisierungsplan. Nur Ersatzwert: greift, wenn die Zeitzone nicht von
+      Home Assistant gelesen werden kann; fehlen beide, gilt UTC.
+      Nur nötig, wenn Zeitstempel fälschlicherweise UTC zeigen.

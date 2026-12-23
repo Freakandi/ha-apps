@@ -1,0 +1,38 @@
+configuration:
+  db_host:
+    name: Database Host
+    description: >-
+      Hostname or IP address of the PostgreSQL server.
+  db_port:
+    name: Database Port
+    description: >-
+      PostgreSQL server port (default: 5432).
+  db_name:
+    name: Database Name
+    description: >-
+      Name of the PostgreSQL database for Index Strikes data.
+  db_user:
+    name: Database User
+    description: >-
+      PostgreSQL username with access to the database.
+  db_password:
+    name: Database Password
+    description: >-
+      Password for the PostgreSQL database user.
+  update_schedule:
+    name: Update Schedule
+    description: >-
+      Time of day for the automatic data update in HH:MM format (uses container
+      local time: the Home Assistant timezone, else the "Timezone override"
+      option, else UTC). Example: "16:00" for 4 PM.
+  log_level:
+    name: Log Level
+    description: >-
+      Verbosity of add-on logs. Use "debug" to troubleshoot connection issues.
+  timezone:
+    name: Timezone override
+    description: >
+      IANA timezone name (e.g. Europe/Berlin) used for log timestamps and the
+      update schedule. Fallback only: used if the timezone cannot be read from
+      Home Assistant; if neither is available, UTC applies.
+      Only needed if timestamps appear in UTC when they should be local time.

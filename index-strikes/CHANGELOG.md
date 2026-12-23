@@ -2,6 +2,64 @@
 
 ## [Unreleased]
 
+## [1.1.1] — 2026-12-23
+
+### Changed
+- `db_user`, `db_name` and `db_host` are now taken literally. Before,
+  a user such as `anna%40haus` logged in as `anna@haus`, and a database name such as
+  `index_strikes?ssl=require` switched on SSL; both now stay part of the name.
+  If you used one of these, enter the plain name; to require SSL, set it on the
+  database server.
+- The exchange suggestions on the Indices page now show each exchange's short
+  name, so typing "NYSE" or "TSX" finds `XNYS` or `XTSE`. Only the MIC code is
+  filled in and saved.
+
+### Fixed
+- When the database connection fails, the add-on log now names the setting to check,
+  or the possible settings, instead of only showing a technical error.
+- A port or `http://` in `db_host` no longer stops the add-on from starting.
+- A `/` in `db_user`, or a connection address pasted into `db_host`, `db_user` or
+  `db_name`, no longer puts the password into the log. With a pasted address the add-on
+  does not connect and names the field.
+- A user or database name containing a colon, such as `user:password`, is no longer
+  written to the add-on log. A password entered in `db_host`, or alone in `db_user` or
+  `db_name`, still appears there: check the log before you share it.
+- When the database is unavailable, actions such as adding an index, "Load more
+  rows", changing the weekday period or refreshing now show an error message
+  instead of doing nothing visible.
+- Adding an index rejects symbols the dashboard cannot open and blank or
+  overlong names with a message; adding an existing symbol shows a message
+  instead of inserting the whole page into the table. The form keeps your input
+  when a request fails.
+- The exchange suggestions now include the US Nasdaq (`XNAS`). Before, typing
+  "Nasdaq" suggested only Nordic and Baltic exchanges, and choosing one applied
+  their holidays to the expiry date. Existing indices are not changed; check the
+  MIC of a US index on the Indices page.
+- With less history than any long period, the weekday table stays labelled
+  "All" after changing the period, as on the dashboard.
+- The first download of an index's history no longer stores or shows today's
+  bar, which could be a price from the middle of the trading day.
+- In the daily update, a database error on one index no longer stops the update
+  of the indices after it.
+
+### Documentation
+- Home Assistant now shows a **Documentation** tab and readable option names
+  (English and German): the public add-on repository contains `DOCS.md` and the
+  option translations.
+- The installation steps follow the current Home Assistant (menu **Settings →
+  Apps**, older versions: Add-ons; **Open Web UI**; **Show in sidebar**) and name
+  the public add-on repository `https://github.com/Freakandi/ha-apps`, where the
+  add-on's "Visit page" link now points too. The README lists the database setup
+  and options itself.
+- Corrected factual errors in `DOCS.md`, `README.md` and the descriptions of the
+  `timezone` and `update_schedule` options; the add-on's behaviour is unchanged.
+  Among others: the time zone comes from Home Assistant, else from the `timezone`
+  option, else UTC, and also applies to the daily update time; an invalid
+  `db_port` or `update_schedule` stops the start; an index's history is downloaded
+  when its dashboard is first opened or by the scheduled update, whichever comes
+  first.
+- The `README.md` now states the license terms: all rights reserved.
+
 ## [1.1.0] — 2026-08-16
 
 ### Changed
