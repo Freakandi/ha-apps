@@ -8,6 +8,111 @@ This project uses [Semantic Versioning](https://semver.org/). The format is base
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-24
+
+### Fixed
+- A long name in the page header no longer pushes the right arrow off the screen
+  once the header gets smaller; the name is cut off with "…" instead.
+- In the overview tables, the upper line of a two-line column heading looks like
+  the other headings again; only the lower line is small and grey.
+- On pages only a little longer than the screen the page header no longer
+  flickers while you scroll, and the last lines can be read. The content now
+  stays in place when the header gets smaller.
+- The arrows in the page header stay in the same place when you move between
+  tabs. On the transactions tab, and on the trades tab with a filter set, the
+  number of entries now appears below the title instead of above the arrows.
+- In the overview tables, the percentages in the second line of a cell are
+  green for gains and red for losses again. They were grey.
+- Percentages of 1.000 % or more are shown in short form, for example
+  `+9,321 k%` instead of `+9.321,00 %` and `+1 M%` instead of
+  `+1.000.000,00 %`. Smaller percentages look as before.
+- On small screens such as a phone, upright or sideways, the date range
+  calendar shows one month and fits on the screen; "Anwenden" is always in
+  reach. The two date fields show the whole year. Held sideways, the whole month
+  shows without scrolling, and a day selected with the keyboard stays visible.
+- A page header that grows, for example when a filter is set on the trades tab,
+  no longer covers the top of the content below it.
+- Messages no longer contradict each other. The banner about missing prices no
+  longer says that metrics and trades use the stored prices when bookings are
+  counted as if they were EUR, names each currency once and keeps a fixed order.
+  While the portfolio file is missing, the footer no longer says that a newer
+  file is being read.
+- An update run now ends also when the connection to the database is lost in the
+  middle of it, after about two minutes at most (six while the price history is
+  being written). Until now it could wait for good, and no further run started
+  until the app was restarted. The database server now ends the old connection
+  about a minute after the network is lost, so the next run works as soon as the
+  network is back.
+- The app no longer hangs when the connection to the database is lost during an
+  update run: stopping or restarting it ends, also when the loss hits the moment
+  a new database connection is being set up, which used to stall the run too.
+- Exchange rates that could not be fetched on their day are now fetched later.
+  Until now such days kept the rate of another day for good, and
+  foreign-currency bookings on them had a wrong EUR amount. The first update run
+  after installing this version corrects these bookings and everything
+  calculated from them (purchase value, gain, trades, IRR). The history of all
+  securities and accounts in a foreign currency is corrected for such days as
+  well, even if they were bought in EUR. The amounts of bookings in EUR do not
+  change.
+- Exchange rates are now also updated shortly after midnight. In time zones
+  ahead of UTC (for example Germany, between midnight and 1 or 2 a.m.), the
+  update used to do nothing and said nothing. When there are no rates to fetch,
+  the log now says why.
+- The performance figures no longer fail with a server error when the annual
+  return (IRR) of the selected period overflows during calculation, for
+  example after a very large withdrawal early in a long period. The IRR tile
+  shows "—" with "nicht berechenbar", and the other figures are shown as
+  usual. When the tile shows "—" because fewer than 2 days were computed, it
+  now says so. The same overflow can also no longer abort the calculation run
+  after a file change.
+- The annual return (IRR) now starts its search as Portfolio Performance does.
+  This matters where the last amount of a period or a trade is 0 and more than
+  one rate solves the cash flows: the app now shows the one Portfolio
+  Performance shows, as long as it fits the money result. In these cases it
+  never shows a negative return where more money came back than went in, or a
+  positive one where less came back: it then shows a fitting rate, or "—" if it
+  finds none, also where Portfolio Performance shows a number; if the amounts
+  add up to exactly 0, it shows 0 % or "—". Where the last amount is not 0 and
+  all amounts add up to exactly 0, it mostly shows 0 %, which is not always the
+  rate Portfolio Performance shows. Some cases that showed "—" now show a return.
+- The annual return (IRR) no longer shows a made-up number when no rate fits
+  the cash flows. Before, the app displayed the last intermediate value of its
+  search, for example 5.0 % for a period that starts at zero and has a single
+  deposit on the last day. It now shows "—" with "nicht berechenbar", for the
+  selected period and for a single trade. This includes a trade that ended
+  with nothing back, which used to show -99.95 %.
+- A database or server outage is now named once, at the top. Cards and tables
+  without data show "—" instead of repeating the message, and cards with data
+  no longer add their own notice.
+- A trade that a new booking has changed or closed, and a security that no
+  longer exists, now show a German sentence with a link to the list instead of
+  "API 404".
+- Charts: large and negative amounts are no longer cut off on the value axis.
+  When no day in the selected period is complete, the axis shows no amounts.
+- The "Trades" tab says that the filter has no matches instead of claiming that
+  there are no trades.
+- Footer: the spaces around "—" are back when a date is unknown.
+- Security and transaction charts no longer draw purchases and sales from before
+  the selected period on top of the axis labels. On narrow screens all five
+  period buttons of the security chart are visible without scrolling.
+- Charts: a purchase or sale whose price lies next to the price line, for
+  example because of fees, is no longer invisible. The value axis reaches a
+  little further for it; a price far off is drawn as a ring on the edge, with
+  the real price on hover or tap, all of them if several lie on each other. The
+  marker tooltip stays inside the chart.
+- Charts: a booking in another currency than the security's, for example a
+  dollar security bought from a euro account, is no longer placed on the price
+  axis with its euro amount. All three charts say how many bookings they leave
+  out, and why.
+- Detail pages show a general title instead of an internal ID when there is no
+  name to show. A server error while loading security types, depots or bookings
+  is now reported instead of silently leaving them out.
+
+### Changed
+- Processing a portfolio file is faster: current exchange rates are fetched in
+  one request instead of one per currency, and the wealth history is saved in
+  one step.
+
 ## [0.4.0] - 2026-12-20
 
 ### Changed
