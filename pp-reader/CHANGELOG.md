@@ -8,6 +8,12 @@ This project uses [Semantic Versioning](https://semver.org/). The format is base
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-25
+
+### Added
+- The list of trades has a sortable column "Kurs seit Verkauf": for a
+  closed trade, how the price has changed since the last sale.
+
 ## [0.5.0] - 2026-12-25
 
 ### Added
