@@ -8,6 +8,53 @@ This project uses [Semantic Versioning](https://semver.org/). The format is base
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-25
+
+### Added
+- If some bookings do not count into the figures, a notice on every page now says
+  how many and of which kind, and that the amounts in the app can therefore
+  differ from Portfolio Performance. A kind the app does not know is shown by its number. Nothing appears
+  while every booking counts.
+- The page of a closed trade shows the price of the last sale and how the price
+  has changed since.
+
+### Changed
+- Docker Compose only: `docker/.env.example` now sets `DB_MODE=external`, so a
+  new setup uses the database container of the compose file. An existing
+  `docker/.env` stays as it is.
+
+### Fixed
+- Prices, market values and gains use the newest quote of the price history when
+  the portfolio file has no current quote or an older one. After the update,
+  market values and gains follow with the next automatic refresh, by default
+  within an hour.
+- "Kurs" of a booking is the price before fees and taxes, as in Portfolio
+  Performance, in both transaction lists and on the chart markers.
+- A closed trade shows "—" with a hint instead of a price change when the
+  quotes jump as after a stock split.
+- Screen readers announce the row of dots in the page header as "Ansichten"
+  instead of "Navigation tabs".
+- The open page header is a little less tall: an empty row below the dots is gone.
+- Bookings in a foreign currency showed their amount and fees labelled "EUR".
+  Both transaction lists now show the currency of the booking. The sum on the
+  transaction detail page has one line per currency, and sorting by "Betrag" or
+  "Kurs" compares the values in EUR.
+- The dashed line at the average purchase price is visible again in the price
+  charts of the security and transaction pages.
+- The range buttons above the price charts read 1M, 6M, 1J, 5J and Alle.
+- Transaction detail page: the date of the price is written like all other
+  dates, the sum of the shares now subtracts sales and outbound deliveries, and
+  bookings without shares or price show "—" instead of zero.
+- Internal reference codes no longer appear in hints and tooltips, and screen
+  readers announce the calendar in German.
+- Chart axes no longer label values outside the plot.
+- The depot name in the overview is shown like the rest of the table.
+
+### Removed
+- The exchange rate tile on the security page, which never showed a value.
+- The unused news prompt and its address `/api/news-prompt`, which always
+  returned an empty text.
+
 ## [0.4.1] - 2026-12-24
 
 ### Fixed
